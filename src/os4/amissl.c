@@ -100,7 +100,7 @@ int amissl_version(void)
 	return initialised ? amissl_api : 0;
 }
 
-/* the opened AmiSSL library, e.g. "amissl_v41x.library 6.1 (14.11.2026)",
+/* the opened AmiSSL library, e.g. "amissl_v41x.library 6.2 (2.12.2026)",
  * or "" (its IdString without the line end) */
 const char *amissl_name(void)
 {

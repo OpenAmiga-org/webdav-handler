@@ -262,3 +262,33 @@ LIBS:AmiSSL has v360, v362 and v41x).
 |---|---|---|
 | System as installed | amissl_v360.library 5.25 (AmiSSL 5 interface) | WDV: with Nextcloud (HTTPS) and Apache (HTTP): listing, 5 MB down and up over HTTPS, copy to Apache, FileNote; nchtest 240/240; functional.script |
 | amisslmaster 6.1 first in LIBS: | amissl_v41x.library 6.1 (AmiSSL 6 interface) | the same tests pass, nchtest 240/240; wdvprefs Test connection: "TLS: amissl_v41x.library 6.1" |
+
+## AmiSSL 6.2 (2026-12-03, handler 0.43, no code change)
+
+AmiSSL 6.2 (2.12.2026) is OpenSSL 4.1.1, a security patch release on the
+same amissl_v41x.library and API version (AMISSL_V41x) as 6.1. The 6.2 SDK's
+xml/amissl.xml is byte-identical to 6.1's; only opensslv.h (version
+strings) and obj_mac.h (OBJ_bf_cbc) changed. So nothing moved, changed or
+went away. The 10 functions AmiSSL 6.1 lacks are still missing, so every
+stand-in in src/os4/amissl_compat.c is still needed. The 5.x/6.x choice
+(amisslmaster lib_Version >= 6 -> AMISSL_V4xx) still holds: amisslmaster
+6.2 has version 6.
+
+tools/build_os4.sh now builds against the 6.2 SDK and fetches it again when
+AMISSL6_VER changes. The generated offset tables (amissl_off_v3.c and
+amissl_off_v4.c) are identical to the 6.1 build, and tools/check_amissl_api.py
+passes (234 functions, fine for 5.1+ and 6). 0.43 users get 6.2 just by
+installing it; no new handler is needed.
+
+Host guest (Update 3 Kickstart; the system AmiSSL is now 5.27). Each run
+followed a reboot, with the AmiSSL under test first in LIBS: (6.2/6.1/5.25)
+or as installed (5.27). Each run did a listing, nchtest, 5 MB down and up
+over HTTPS (SHA checked on the server), a copy to Apache, and wdvprefs Test
+connection:
+
+| AmiSSL | Opened (Test connection "TLS:") | Result |
+|---|---|---|
+| 6.2 | amissl_v41x.library 6.2 | all pass, nchtest 240/240 |
+| 5.27 (system) | amissl_v362.library 5.27 | all pass, nchtest 240/240 |
+| 6.1 | amissl_v41x.library 6.1 | all pass, nchtest 240/240 |
+| 5.25 | amissl_v360.library 5.25 | all pass, nchtest 240/240. In the first run, nchtest's cleanup lost one DELETE: "Connection timed out after 20000 milliseconds", the request never reached the server, and AmigaDOS showed "no disk in drive". A second run was clean. Seen once: a network stall on the guest -> host slirp -> ssh -R -> VM Docker path |
