@@ -53,6 +53,16 @@ if ! grep -q "^@{b}$ver (" "$ROOT/package/WebDAVHandler/WebDAVHandler.guide"; th
 	exit 1
 fi
 
+# the documents and the Install script name the clib4 the build needs
+clib4=$(cat "$ROOT/build/os4/CLIB4_VERSION")
+if ! grep -q "^requirements: clib4.library $clib4," "$ROOT/package/WebDAVHandler.readme" ||
+   ! grep -q "^- clib4.library $clib4 or newer" "$ROOT/package/WebDAVHandler.readme" ||
+   ! grep -q "clib4.library $clib4 or newer" "$ROOT/package/WebDAVHandler/WebDAVHandler.guide" ||
+   ! grep -q "\"clib4.library\" ${clib4%.*} ${clib4#*.} " "$ROOT/package/WebDAVHandler/Install"; then
+	echo "the build needs clib4.library $clib4; the readme, the guide or Install says otherwise" >&2
+	exit 1
+fi
+
 # README.md's Changelog comes from the readme's History
 python3 -I "$ROOT/tools/update_readme.py"
 

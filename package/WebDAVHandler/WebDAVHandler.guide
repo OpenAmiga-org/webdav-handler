@@ -74,7 +74,7 @@ script checks the versions and tells you if something is missing.
 @{b}filesysbox.library 54.8 or newer@{ub}
    Part of AmigaOS 4.1 Final Edition (Update 3 has version 54.9).
 
-@{b}clib4.library 2.5 or newer@{ub}   (not part of AmigaOS)
+@{b}clib4.library 2.6 or newer@{ub}   (not part of AmigaOS)
    The C library the handler is built with.
    OS4Depot:  development/library/misc/clib4.lha
       https://os4depot.net/?function=showfile&file=development/library/misc/clib4.lha

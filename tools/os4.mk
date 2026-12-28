@@ -15,9 +15,16 @@ AMISSL   = build/deps/amissl-sdk/AmiSSL/Developer
 # AmiSSL 6 SDK: only for the offsets of its interface and the stand-ins
 # (amissl_off_v4.c, src/os4/amissl_compat.c)
 AMISSL6  = build/deps/amissl6-sdk/AmiSSL/Developer
+# the clib4 version built with (tools/build_os4.sh sets it), for the version
+# check in src/os4/main.c
+ifeq ($(CLIB4_VER),)
+$(error CLIB4_VER is not set, use tools/build_os4.sh)
+endif
+CLIB4_DEFS = -DCLIB4_VERSION=$(word 1,$(subst ., ,$(CLIB4_VER))) \
+             -DCLIB4_REVISION=$(word 2,$(subst ., ,$(CLIB4_VER)))
 CFLAGS   = -O2 -g -Wall -Wextra -Werror -std=gnu11 -mcrt=clib4 \
            -Isrc/core -Isrc/os4 -I$(CURLDIR)/include -I$(AMISSL)/include \
-           -I$(SDK)/local/common/include -DCURL_STATICLIB
+           -I$(SDK)/local/common/include -DCURL_STATICLIB $(CLIB4_DEFS)
 LDFLAGS  = -mcrt=clib4 -athread=native -L$(CURLDIR)/lib -L$(AMISSL)/lib/AmigaOS4 \
            -L$(SDK)/local/clib4/lib
 OBJCOPY  = ppc-amigaos-objcopy

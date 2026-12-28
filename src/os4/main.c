@@ -65,9 +65,10 @@ struct wdv_start {
 /* clib4's _start; renamed to clib4_crt_start after linking (tools/os4.mk) */
 extern int _start(STRPTR args, int32 arglen, struct Library *sysbase);
 
-/* the clib4.library the program was built against */
-#define CLIB4_VERSION  2
-#define CLIB4_REVISION 5
+/* CLIB4_VERSION and CLIB4_REVISION: the clib4.library the program was built
+ * with (tools/build_os4.sh, tools/os4.mk) */
+#define STR_(x) #x
+#define STR(x)  STR_(x)
 
 /* clib4's startup code ends the program when clib4.library is too old,
  * and DOS would then wait for the handler's answer for ever: a DOSDriver
@@ -96,7 +97,8 @@ static int clib4_ok(struct ExecIFace *iexec, struct DosPacket *pkt)
 			es.es_StructSize = sizeof(es);
 			es.es_Flags = 0;
 			es.es_Title = (STRPTR)WDV_VERS;
-			es.es_TextFormat = (STRPTR)"webdav-handler needs clib4.library 2.5 or newer.\n"
+			es.es_TextFormat = (STRPTR)"webdav-handler needs clib4.library "
+			                           STR(CLIB4_VERSION) "." STR(CLIB4_REVISION) " or newer.\n"
 			                           "OS4Depot: development/library/misc/clib4.lha";
 			es.es_GadgetFormat = (STRPTR)"OK";
 			es.es_Screen = NULL;

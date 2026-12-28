@@ -33,11 +33,42 @@ if [ "$(cat "$ROOT/build/deps/amissl6-sdk/VERSION" 2>/dev/null)" != "$AMISSL6_VE
 		cd amissl6-sdk && "${LHA:-$HOME/linux_archivers/lha/lha}" xq "../AmiSSL-$AMISSL6_VER-SDK.lha" >/dev/null && \
 		echo "$AMISSL6_VER" > VERSION)
 fi
+# clib4 of its own instead of the image's (2.5): headers, link library and
+# startup code of the release on OS4Depot (development/library/misc/clib4.lha,
+# the same file as on GitHub). A program needs at least the clib4.library it
+# was linked with, so a new version here also goes into the Install script,
+# the guide and the readme (tools/make_lha.sh checks them).
+CLIB4_VER=2.6
+CLIB4_SHA256=92f2c0673afe1c45b8333ce334beb87b58b165c1fc0331dfe077c9363e75d014
+CLIB4="build/deps/clib4-$CLIB4_VER"
+if [ "$(cat "$ROOT/$CLIB4/VERSION" 2>/dev/null)" != "$CLIB4_VER" ]; then
+	rm -rf "${ROOT:?}/$CLIB4"
+	mkdir -p "$ROOT/$CLIB4"
+	(cd "$ROOT/$CLIB4" && gh release download "v$CLIB4_VER" -R AmigaLabs/clib4 \
+		-p "clib4-v$CLIB4_VER.lha" --clobber && \
+		echo "$CLIB4_SHA256  clib4-v$CLIB4_VER.lha" | sha256sum -c --quiet && \
+		"${LHA:-$HOME/linux_archivers/lha/lha}" xq "clib4-v$CLIB4_VER.lha" >/dev/null && \
+		echo "$CLIB4_VER" > VERSION)
+fi
+# make does not see a changed clib4: build everything again then
+if [ "$(cat "$ROOT/build/os4/CLIB4_VERSION" 2>/dev/null)" != "$CLIB4_VER" ]; then
+	rm -f "$ROOT"/build/os4/*.o "$ROOT"/build/os4/{webdav-handler,wdvprefs,curltest,curlspeed}
+	echo "$CLIB4_VER" > "$ROOT/build/os4/CLIB4_VERSION"
+fi
 # the AmiSSL stubs for AmiSSL 5 and 6
 python3 -I "$ROOT/tools/gen_amissl_glue.py" "$ROOT/build/os4"
-docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT":/src -w /src "$IMAGE" \
-	make -f tools/os4.mk "$WHAT" $([ "$WHAT" = handler ] && echo prefs) < /dev/null
+docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT":/src -w /src \
+	-v "$ROOT/$CLIB4/clib4":/opt/ppc-amigaos/ppc-amigaos/SDK/clib4:ro "$IMAGE" \
+	make -f tools/os4.mk CLIB4_VER="$CLIB4_VER" "$WHAT" $([ "$WHAT" = handler ] && echo prefs) < /dev/null
 if [ "$WHAT" = handler ]; then
+	# clib4's startup code names the version it was linked with, in a string
+	# of its own (-z -x: not the handler's requester text)
+	for f in webdav-handler wdvprefs; do
+		if ! LC_ALL=C grep -a -q -z -x -F "clib4.library $CLIB4_VER" "$ROOT/build/os4/$f"; then
+			echo "build/os4/$f is not linked with clib4 $CLIB4_VER" >&2
+			exit 1
+		fi
+	done
 	# (no pipe: with pipefail, strings | grep -m1 fails on SIGPIPE)
 	LC_ALL=C grep -a -o -m1 '\$VER: [[:print:]]*' "$ROOT/build/os4/webdav-handler"
 	LC_ALL=C grep -a -o -m1 '\$VER: [[:print:]]*' "$ROOT/build/os4/wdvprefs"

@@ -52,7 +52,9 @@ the OS4Depot readme is `package/WebDAVHandler.readme`.
     tools/make_lha.sh              # release archive
 
 The OS4 build needs the cross-compiler image
-`walkero/amigagccondocker:os4-gcc15-3.7.0` (GCC 15, SDK 54.25, clib4 2.5).
+`walkero/amigagccondocker:os4-gcc15-3.7.0` (GCC 15, SDK 54.25).
+`tools/build_os4.sh` downloads clib4 2.6 and uses it in place of the
+image's clib4; the programs need that clib4.library or a newer one.
 
 ## Design notes
 
