@@ -292,3 +292,27 @@ connection:
 | 5.27 (system) | amissl_v362.library 5.27 | all pass, nchtest 240/240 |
 | 6.1 | amissl_v41x.library 6.1 | all pass, nchtest 240/240 |
 | 5.25 | amissl_v360.library 5.25 | all pass, nchtest 240/240. In the first run, nchtest's cleanup lost one DELETE: "Connection timed out after 20000 milliseconds", the request never reached the server, and AmigaDOS showed "no disk in drive". A second run was clean. Seen once: a network stall on the guest -> host slirp -> ssh -R -> VM Docker path |
+
+## clib4 2.6 (2026-12-31, trial build of 0.43 made with clib4 2.6)
+
+VM-side guest (AmigaOne in QEMU, e1000e, clib4.library 2.6, AmiSSL 5.27),
+Nextcloud 35.0.4 over HTTPS and Apache 2.4 mod_dav over HTTP, files from the
+packed archive.
+
+| Test | Result |
+|---|---|
+| nchtest on Nextcloud | 240/240 |
+| nchtest on Apache | 239/240: the date set is not kept, as documented for plain WebDAV servers. The released 0.43 gives the same result. |
+| 5 and 20 MB up and down, both servers; two transfers at once | checksums right |
+| Note, date, rename, delete | right |
+| 20 mount/dismount cycles | no errors, 20 KB less free memory in all |
+| wdvprefs, Test connection | works for both servers |
+| Install script, new and over a mounted WDV: | works, no clib4 warning; the DOSDriver goes to SYS:Storage or DEVS: as answered |
+| clib4.library 2.5 instead of 2.6 | the handler shows "needs clib4.library 2.6 or newer", the mount fails and the boot goes on; wdvprefs ends with "requires clib4.library version 2.6" |
+| Mount at boot (DEVS:DOSDrivers/WDV) | **Found:** the boot stops at "Please insert volume RANDOM:" from webdav-handler, until it is cancelled several times; WDV: then works. |
+
+The boot stop is not new: the released 0.43 does the same with clib4 2.6 and
+2.5. WDV was mounted before DEVS:DOSDrivers/RANDOM here; the order is
+probably that of the drawer, so it may not happen on every system. The
+handler opens AmiSSL when it is mounted, which is the likely reader of
+RANDOM: (not confirmed). Not fixed yet.
