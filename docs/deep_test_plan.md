@@ -313,6 +313,22 @@ packed archive.
 
 The boot stop is not new: the released 0.43 does the same with clib4 2.6 and
 2.5. WDV was mounted before DEVS:DOSDrivers/RANDOM here; the order is
-probably that of the drawer, so it may not happen on every system. The
-handler opens AmiSSL when it is mounted, which is the likely reader of
-RANDOM: (not confirmed). Not fixed yet.
+probably that of the drawer, so it may not happen on every system.
+
+**Fixed the same day.** The reader of RANDOM: was expat, not AmiSSL (opening
+AmiSSL only at the first use of a server changed nothing: still 5
+requesters). The handler reads servers.xml when it is mounted, and expat
+takes a random hash salt for each parser: arc4random_buf(), which clib4
+fills from RANDOM:. The server list is now read with a fixed salt
+(src/core/servers.c); server answers keep the random one.
+
+| Boot with WDV in DEVS:DOSDrivers, same guest | Up after | Requesters |
+|---|---|---|
+| 0.43 as released | 73 s | 5 cancelled |
+| with the fix, AmiSSL 5.27 | 15 s | none |
+| with the fix, AmiSSL 6.2 | 15 s | none |
+
+After the boots WDV: was mounted and all servers opened, also HTTPS with the
+certificate from AmiSSL:Certs. With the fix: Linux tests 27/27 (Nextcloud)
+and 25/25 (plain WebDAV); nchtest 240/240 and 239/240 (the date, as above);
+20 MB up and down on both servers with the right checksums.
