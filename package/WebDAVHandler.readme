@@ -95,6 +95,14 @@ licence); see `Third-party.txt`.
 
 ## History
 
+### 0.44 (01.01.2027)
+
+- Needs clib4.library 2.6 or newer (it was 2.5): install it before this
+  version.
+- With `WDV:` mounted at every start, the start could stop with "Please
+  insert volume RANDOM:", until the requester was cancelled several
+  times. This no longer happens.
+
 ### 0.43 (18.11.2026)
 
 - Clearer messages for some server answers: "file is write protected"

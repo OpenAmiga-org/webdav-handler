@@ -497,7 +497,8 @@ time.
 @{b}The volume does not appear@{ub}
    Check that the libraries in @{"Requirements" link Requirements} are
    installed. The handler opens a requester when clib4, AmiSSL or
-   filesysbox.library is missing or too old.
+   filesysbox.library is missing or too old. AmigaOS may then also say
+   "Could not mount device"; install the library and restart.
 
 @{b}The volume shows no servers@{ub}
    The server list is empty or cannot be read: start wdvprefs and add
@@ -558,6 +559,15 @@ time.
 
 @node History "History"
 @{b}History@{ub}
+
+@{b}0.44 (1.1.2027)@{ub}
+   - Needs clib4.library 2.6 or newer (it was 2.5): install it before
+     this version, see @{"Requirements" link Requirements}. With an older one a
+     requester says so and WDV: does not start.
+   - With WDV: mounted at every start, the start could stop with "Please
+     insert volume RANDOM:", until the requester was cancelled several
+     times: the handler needed RANDOM: to read the server list, perhaps
+     before it was mounted. This no longer happens.
 
 @{b}0.43 (18.11.2026)@{ub}
    - Clearer messages for some server answers: a change the server does
@@ -628,7 +638,7 @@ time.
 @{b}Licence and credits@{ub}
 
 webdav-handler is public domain (see LICENSE.txt). Source code:
-https://github.com/orgin/webdav-handler
+https://github.com/OpenAmiga-org/webdav-handler
 
 It is built with these libraries, which have their own licences (see
 Third-party.txt):

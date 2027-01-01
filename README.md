@@ -13,9 +13,8 @@ script take an installation of it over.
 
 Built on filesysbox.library, clib4, libcurl and AmiSSL.
 
-Download: not on OS4Depot yet (`tools/make_lha.sh` makes
-`dist/WebDAVHandler.lha`: handler, wdvprefs, DOSDriver, Install script and
-guide).
+Download: [WebDAVHandler on OS4Depot](https://os4depot.net/?function=showfile&file=driver/handler/webdavhandler.lha)
+(handler, wdvprefs, DOSDriver, Install script and guide).
 
 ## Layout
 
@@ -80,7 +79,7 @@ image's clib4; the programs need that clib4.library or a newer one.
   (`src/os4/fbxglue.c`) only pass each call to the handler process
   (`src/os4/main.c`) as an Exec message.
 - clib4's startup code would take the DOS startup packet for a Workbench
-  message; `nch_entry` runs first (renamed to `_start` after linking).
+  message; `wdv_entry` runs first (renamed to `_start` after linking).
 - curl's threaded resolver does not work with clib4; the handler resolves
   names itself and passes them with CURLOPT_RESOLVE.
 - The handler links the cross-compiler image's libcurl.a (clib4 sockets,
@@ -119,6 +118,9 @@ image's clib4; the programs need that clib4.library or a newer one.
 ## Changelog
 
 <!-- changelog start: made by tools/update_readme.py from package/WebDAVHandler.readme -->
+- **0.44** (2027-01-01):
+  - Needs clib4.library 2.6 or newer (it was 2.5): install it before this version.
+  - With `WDV:` mounted at every start, the start could stop with "Please insert volume RANDOM:", until the requester was cancelled several times. This no longer happens.
 - **0.43** (2026-11-18): Clearer messages for some server answers: "file is write protected" for changes the server does not allow (read-only shares), "object is in use" for locked files, "disk is full" for files too big for the server (they showed "Error -1").
 - **0.42** (2026-11-17): Works with AmiSSL 6 alone and with every AmiSSL 5 from 5.1 on (before, it needed AmiSSL 5.27). wdvprefs' Test connection names the AmiSSL used.
 - **0.41** (2026-11-17):
