@@ -27,6 +27,10 @@ CFLAGS   = -O2 -g -Wall -Wextra -Werror -std=gnu11 -mcrt=clib4 \
            -I$(SDK)/local/common/include -DCURL_STATICLIB $(CLIB4_DEFS)
 LDFLAGS  = -mcrt=clib4 -athread=native -L$(CURLDIR)/lib -L$(AMISSL)/lib/AmigaOS4 \
            -L$(SDK)/local/clib4/lib
+# BETA=1 (tools/build_os4.sh, off the main branch): marked as a beta
+ifdef BETA
+CFLAGS  += -DWDV_BETA
+endif
 OBJCOPY  = ppc-amigaos-objcopy
 # No -lamisslstubs: its stubs have fixed AmiSSL 5 offsets. The stubs of
 # build/os4/amissl_glue.c (tools/gen_amissl_glue.py, run by

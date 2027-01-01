@@ -55,6 +55,15 @@ The OS4 build needs the cross-compiler image
 `tools/build_os4.sh` downloads clib4 2.6 and uses it in place of the
 image's clib4; the programs need that clib4.library or a newer one.
 
+`main` is the version released on OS4Depot; work for the next one is done
+on `development`. Builds and archives made off `main` are betas:
+`build_os4.sh` puts " beta" after the version string, `make_lha.sh` writes
+`dist/WebDAVHandler_beta.lha` (readme marked BETA), and
+`os4depot_submit.py` refuses them. A release merges `development` into
+`main` (fast-forward) and is built there. Each handler build raises the
+version by 0.01, and a version needs a History entry in the readme and
+the guide before it can be packed.
+
 ## Design notes
 
 - Server types (`dav_config.kind`, the Type in wdvprefs): Automatic asks

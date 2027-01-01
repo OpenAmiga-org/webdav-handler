@@ -6,7 +6,8 @@
 #   tools/build_os4.sh curltest   test tool -> build/os4/curltest
 #
 # Every handler build raises WDV_REVISION in src/os4/version.h and sets
-# today's date.
+# today's date. Builds off the main branch are betas: " beta" after the
+# version string.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -55,11 +56,22 @@ if [ "$(cat "$ROOT/build/os4/CLIB4_VERSION" 2>/dev/null)" != "$CLIB4_VER" ]; the
 	rm -f "$ROOT"/build/os4/*.o "$ROOT"/build/os4/{webdav-handler,wdvprefs,curltest,curlspeed}
 	echo "$CLIB4_VER" > "$ROOT/build/os4/CLIB4_VERSION"
 fi
+# off main: a beta; build the programs again when that changed (make does not
+# see it)
+beta=()
+if [ "$(git -C "$ROOT" branch --show-current)" != main ]; then
+	beta=(BETA=1)
+	echo "branch $(git -C "$ROOT" branch --show-current): beta build"
+fi
+if [ "$(cat "$ROOT/build/os4/BETA" 2>/dev/null)" != "${beta[*]}" ]; then
+	rm -f "$ROOT"/build/os4/{webdav-handler,wdvprefs}
+	echo "${beta[*]}" > "$ROOT/build/os4/BETA"
+fi
 # the AmiSSL stubs for AmiSSL 5 and 6
 python3 -I "$ROOT/tools/gen_amissl_glue.py" "$ROOT/build/os4"
 docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT":/src -w /src \
 	-v "$ROOT/$CLIB4/clib4":/opt/ppc-amigaos/ppc-amigaos/SDK/clib4:ro "$IMAGE" \
-	make -f tools/os4.mk CLIB4_VER="$CLIB4_VER" "$WHAT" $([ "$WHAT" = handler ] && echo prefs) < /dev/null
+	make -f tools/os4.mk CLIB4_VER="$CLIB4_VER" "${beta[@]}" "$WHAT" $([ "$WHAT" = handler ] && echo prefs) < /dev/null
 if [ "$WHAT" = handler ]; then
 	# clib4's startup code names the version it was linked with, in a string
 	# of its own (-z -x: not the handler's requester text)

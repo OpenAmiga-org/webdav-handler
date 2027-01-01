@@ -37,7 +37,7 @@
 #include "version.h"
 
 static const char __attribute__((used)) verstag[] =
-	"\0$VER: wdvprefs " WDV_STR(WDV_VERSION) "." WDV_STR(WDV_REVISION) " (" WDV_DATE ")";
+	"\0$VER: wdvprefs " WDV_VERNUM " (" WDV_DATE ")" WDV_BETA_STR;
 
 #define PROGNAME   "wdvprefs"
 #define ENV_DIR    "ENV:" CFG_DIR
@@ -829,7 +829,7 @@ static void test_connection(void)
 	dc.kind = s.type;   /* SERVER_TYPE_* = DAV_KIND_* */
 	dc.connect_timeout = 15;
 	dc.io_timeout = 20;
-	dc.user_agent = "wdvprefs " WDV_STR(WDV_VERSION) "." WDV_STR(WDV_REVISION) " (AmigaOS 4)";
+	dc.user_agent = "wdvprefs " WDV_VERNUM WDV_BETA_STR " (AmigaOS 4)";
 	busy(1);
 	t0 = plat_ms();
 	d = dav_new(&dc);
@@ -934,7 +934,7 @@ static int make_window(void)
 {
 	g.win = IIntuition->NewObject(WinCls, NULL,
 		WA_Title, "WebDAV servers",
-		WA_ScreenTitle, PROGNAME " " WDV_STR(WDV_VERSION) "." WDV_STR(WDV_REVISION),
+		WA_ScreenTitle, PROGNAME " " WDV_VERNUM WDV_BETA_STR,
 		WA_Activate, TRUE,
 		WA_DragBar, TRUE,
 		WA_DepthGadget, TRUE,
@@ -1066,7 +1066,7 @@ static void pick_cafile(void)
 
 static void about(void)
 {
-	tell(PROGNAME " " WDV_STR(WDV_VERSION) "." WDV_STR(WDV_REVISION) " (" WDV_DATE ")\n\n"
+	tell(PROGNAME " " WDV_VERNUM WDV_BETA_STR " (" WDV_DATE ")\n\n"
 	     "wdvprefs keeps the list of WebDAV servers (Nextcloud\n"
 	     "and others) that webdav-handler shows as folders in\n"
 	     "WDV: (in ENV:WebDAVHandler).\n\n"

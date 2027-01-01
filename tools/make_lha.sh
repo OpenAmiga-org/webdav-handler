@@ -1,6 +1,10 @@
 #!/bin/bash
 # Puts the release together and packs it: dist/WebDAVHandler.lha
 #
+# Off the main branch everything is a beta: the builds must be beta builds
+# (tools/build_os4.sh marks them), the archive is dist/WebDAVHandler_beta.lha,
+# the readme says BETA, and betas never go to OS4Depot.
+#
 #   tools/make_lha.sh      (after tools/build_os4.sh)
 #
 # Layout:
@@ -23,7 +27,12 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 LHA="${LHA:-$HOME/linux_archivers/lha/lha}"
 RELEASES="${RELEASES:-/media/sf_claude_folder/releases}"
 STAGE="$ROOT/build/stage"
-OUT="$ROOT/dist/WebDAVHandler.lha"
+BRANCH=$(git -C "$ROOT" branch --show-current)
+BETA=""
+if [ "$BRANCH" != main ]; then
+	BETA=_beta
+fi
+OUT="$ROOT/dist/WebDAVHandler$BETA.lha"
 LIC="$ROOT/build/deps/licenses"
 VH="$ROOT/src/os4/version.h"
 
@@ -33,14 +42,21 @@ isodate=$(date +%d.%m.%Y)   # the readme date, DD.MM.YYYY
 bin="$ROOT/build/os4/webdav-handler"
 prefs="$ROOT/build/os4/wdvprefs"
 
-if ! strings "$bin" | grep -c "webdav-handler $ver " > /dev/null; then
-	echo "build/os4/webdav-handler is not version $ver; run tools/build_os4.sh" >&2
-	exit 1
-fi
-if ! strings "$prefs" | grep -c "wdvprefs $ver " > /dev/null; then
-	echo "build/os4/wdvprefs is not version $ver; run tools/build_os4.sh" >&2
-	exit 1
-fi
+for f in webdav-handler wdvprefs; do
+	verstr=$(LC_ALL=C grep -a -o -m1 "\$VER: $f $ver ([[:print:]]*" "$ROOT/build/os4/$f" || true)
+	if [ -z "$verstr" ]; then
+		echo "build/os4/$f is not version $ver; run tools/build_os4.sh" >&2
+		exit 1
+	fi
+	case "$verstr" in
+	*") beta") isbeta=_beta ;;
+	*) isbeta="" ;;
+	esac
+	if [ "$isbeta" != "$BETA" ]; then
+		echo "build/os4/$f (\"$verstr\") does not fit branch $BRANCH; run tools/build_os4.sh" >&2
+		exit 1
+	fi
+done
 
 # every release says what changed: the readme and the guide need an entry
 # for this version
@@ -48,7 +64,7 @@ if ! grep -q "^### $ver[ (]" "$ROOT/package/WebDAVHandler.readme"; then
 	echo "package/WebDAVHandler.readme has no History entry \"### $ver (...)\"" >&2
 	exit 1
 fi
-if ! grep -q "^@{b}$ver (" "$ROOT/package/WebDAVHandler/WebDAVHandler.guide"; then
+if ! grep -q "^@{b}$ver[ (]" "$ROOT/package/WebDAVHandler/WebDAVHandler.guide"; then
 	echo "WebDAVHandler.guide has no History entry for $ver" >&2
 	exit 1
 fi
@@ -78,8 +94,14 @@ sed -e "s/^@\$VER: WebDAVHandler.guide [0-9.]* ([0-9.]*)/@\$VER: WebDAVHandler.g
 	"$ROOT/package/WebDAVHandler/WebDAVHandler.guide" > "$D/WebDAVHandler.guide"
 cp "$ROOT/UNLICENSE" "$D/LICENSE.txt"
 # the archive copy in ISO-8859-1 (OS4Depot and Amiga programs)
-sed -e "s/@VERSION@/$ver/" -e "s/@DATE@/$isodate/" \
-	"$ROOT/package/WebDAVHandler.readme" | iconv -f UTF-8 -t ISO-8859-1 > "$STAGE/WebDAVHandler.readme"
+if [ -n "$BETA" ]; then
+	sed -e "s/@VERSION@/$ver beta/" -e "s/@DATE@/$isodate/" \
+		-e "s/^\(description: .*\)$/\1 - BETA/" \
+		-e "0,/^hend:$/s//hend:\n\nTHIS IS A BETA (branch $BRANCH). Do not upload it to OS4Depot.\n/" \
+		"$ROOT/package/WebDAVHandler.readme"
+else
+	sed -e "s/@VERSION@/$ver/" -e "s/@DATE@/$isodate/" "$ROOT/package/WebDAVHandler.readme"
+fi | iconv -f UTF-8 -t ISO-8859-1 > "$STAGE/WebDAVHandler.readme"
 
 {
 	echo "webdav-handler is public domain (LICENSE.txt). The handler binary"
@@ -129,7 +151,8 @@ rm -f "$OUT"
 "$LHA" l "$OUT" | tail -n +1
 echo "version $ver -> $OUT"
 if [ -d "$RELEASES" ]; then
-	cp -p "$OUT" "$STAGE/WebDAVHandler.readme" "$RELEASES/"
+	cp -p "$OUT" "$RELEASES/"
+	cp -p "$STAGE/WebDAVHandler.readme" "$RELEASES/WebDAVHandler$BETA.readme"
 	echo "copied LHA and readme to $RELEASES"
 else
 	echo "note: $RELEASES not found, nothing copied" >&2
