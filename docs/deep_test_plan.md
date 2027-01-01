@@ -322,13 +322,22 @@ takes a random hash salt for each parser: arc4random_buf(), which clib4
 fills from RANDOM:. The server list is now read with a fixed salt
 (src/core/servers.c); server answers keep the random one.
 
-| Boot with WDV in DEVS:DOSDrivers, same guest | Up after | Requesters |
+The same guest ran in Celeritas (a QEMU fork) and, on 2027-01-01, in standard
+QEMU 11.0.1. Time until the guest answered after a reset, and requesters
+cancelled, with WDV in DEVS:DOSDrivers:
+
+| Handler | Celeritas | QEMU 11.0.1 |
 |---|---|---|
-| 0.43 as released | 73 s | 5 cancelled |
-| with the fix, AmiSSL 5.27 | 15 s | none |
-| with the fix, AmiSSL 6.2 | 15 s | none |
+| 0.43 as released, AmiSSL 5.27 | 73 s, 5 requesters | 93 s, 5 requesters |
+| with the fix, AmiSSL 5.27 | 15 s, none | 24 s, none |
+| with the fix, AmiSSL 6.2 | 15 s, none | 24 s, none |
+
+(The waiting time before the first Cancel was 35 s in Celeritas and 60 s in
+QEMU.)
 
 After the boots WDV: was mounted and all servers opened, also HTTPS with the
 certificate from AmiSSL:Certs. With the fix: Linux tests 27/27 (Nextcloud)
 and 25/25 (plain WebDAV); nchtest 240/240 and 239/240 (the date, as above);
-20 MB up and down on both servers with the right checksums.
+20 MB up and down on both servers with the right checksums. The guest results
+are the same in both emulators; wdvprefs shows the server list in both. The
+clib4 2.6 table above is from Celeritas only.
