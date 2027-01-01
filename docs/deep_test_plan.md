@@ -339,5 +339,14 @@ After the boots WDV: was mounted and all servers opened, also HTTPS with the
 certificate from AmiSSL:Certs. With the fix: Linux tests 27/27 (Nextcloud)
 and 25/25 (plain WebDAV); nchtest 240/240 and 239/240 (the date, as above);
 20 MB up and down on both servers with the right checksums. The guest results
-are the same in both emulators; wdvprefs shows the server list in both. The
-clib4 2.6 table above is from Celeritas only.
+are the same in both emulators; wdvprefs shows the server list in both. 
+Four tests of the clib4 2.6 table, which had only run in Celeritas, run in
+standard QEMU 11.0.1 on 2027-01-01 (files from a packed archive of the build
+with the fix, clib4 2.6, AmiSSL 5.27):
+
+| Test | Result |
+|---|---|
+| 21 mount/dismount cycles, both servers listed each time | no errors, no memory lost |
+| wdvprefs, Test connection | works for both servers |
+| Install script, new (DOSDriver to SYS:Storage) and over a mounted WDV: (to DEVS:, wdvprefs opened) | all 10 files identical to the archive, WDV: mounted and working after each |
+| Boot with clib4.library 2.5, WDV in DEVS:DOSDrivers | the handler shows "needs clib4.library 2.6 or newer", then "Could not mount device"; after the two OKs the boot goes on. WDV stays in the device list; using it shows the message again. wdvprefs ends with rc 20 and "requires clib4.library version 2.6" |
